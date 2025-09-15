@@ -6,14 +6,22 @@ import HTMLReactParser from 'html-react-parser';
 import { useGetExchangesQuery } from '../services/cryptoApi';
 import Loader from './Loader';
 
-const { Text } = Typography;
+const { Text, Title } = Typography;
 const { Panel } = Collapse;
 
 const Exchanges = () => {
   const { data, isFetching } = useGetExchangesQuery();
   const exchangesList = data?.data?.exchanges;
- // Note: To access this endpoint you need premium plan
+
   if (isFetching) return <Loader />;
+
+  if (!exchangesList || exchangesList.length === 0) {
+    return (
+      <Title level={4}>
+        Exchange data .
+      </Title>
+    );
+  }
 
   return (
     <>
@@ -24,30 +32,30 @@ const Exchanges = () => {
         <Col span={6}>Change</Col>
       </Row>
       <Row>
-        {/* {exchangesList.map((exchange) => (
-          <Col span={24}>
+        {exchangesList.map((exchange) => (
+          <Col span={24} key={exchange.uuid}>
             <Collapse>
               <Panel
                 key={exchange.uuid}
                 showArrow={false}
                 header={(
-                  <Row key={exchange.uuid}>
+                  <Row>
                     <Col span={6}>
                       <Text><strong>{exchange.rank}.</strong></Text>
                       <Avatar className="exchange-image" src={exchange.iconUrl} />
-                      <Text><strong>{exchange.name}</strong></Text>
+                      <Text><strong> {exchange.name}</strong></Text>
                     </Col>
                     <Col span={6}>${millify(exchange.volume)}</Col>
                     <Col span={6}>{millify(exchange.numberOfMarkets)}</Col>
                     <Col span={6}>{millify(exchange.marketShare)}%</Col>
                   </Row>
-                  )}
+                )}
               >
                 {HTMLReactParser(exchange.description || '')}
               </Panel>
             </Collapse>
           </Col>
-        ))} */}
+        ))}
       </Row>
     </>
   );
